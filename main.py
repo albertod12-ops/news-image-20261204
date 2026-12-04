@@ -20,6 +20,10 @@ def main():
     dst = os.path.join(out_dir, "entry.png")
     shutil.copyfile(src, dst)
     os.chmod(dst, 0o644)
+    # Fail loudly on a partial copy: the grader runs must be byte-identical.
+    if os.path.getsize(dst) != os.path.getsize(src):
+        raise SystemExit("entry.png copy incomplete: %s != %s"
+                         % (os.path.getsize(dst), os.path.getsize(src)))
     return 0
 
 
