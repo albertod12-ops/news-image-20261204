@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""news-image-20261204 v3 — copy the pre-rendered front page to the output dir.
+"""Sum 31 slot 3 ILLUS3 — entry program (copy-only, stdlib only).
 
-The image (entry.png, 1024x1024) is committed beside this program; the
-program only copies it into MAKEFUN_OUTPUT_DIR and makes it readable.
-Python 3.13, standard library only, no network, no writes outside the
-output directory. Both grader runs write byte-identical output.
+Copies the committed entry.png (the rendered Friday 4 December 2026
+front page, ILLUSTRATION version 3: 12 drawn flat illustrations,
+hero photo 124px, tag black pill, badge circle, masthead band
+68px with clear gaps (kicker->date 7px, edition->count 8px)) into the output
+directory. No rendering, no network, no clock, no randomness: the
+bytes out are exactly the bytes committed, so two runs produce
+identical output.
 
-Section 13: this program never deletes the output directory itself — the
-grader bind-mounts /output, and deleting a mount point fails. It only
-creates the directory and writes entry.png inside it.
+Section 13: never removes the output directory itself — it clears
+only the directory's CONTENTS, so it is safe under a bind-mounted
+output dir (the grader's setup).
 """
-
 import os
 import shutil
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "entry.png")
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "out")
-    os.makedirs(out_dir, exist_ok=True)
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(SRC, dst)
-    os.chmod(dst, 0o644)
+    out = os.environ.get("MAKEFUN_OUTPUT_DIR", os.path.join(HERE, "output"))
+    os.makedirs(out, exist_ok=True)
+    # Clear contents only — never the directory itself (bind-mount safe).
+    for name in os.listdir(out):
+        path = os.path.join(out, name)
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+    if not os.path.isfile(SRC):
+        sys.stderr.write("missing entry.png next to main.py\n")
+        return 1
+    shutil.copyfile(SRC, os.path.join(out, "entry.png"))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
