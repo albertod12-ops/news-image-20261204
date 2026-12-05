@@ -1,40 +1,39 @@
-#!/usr/bin/env python3
-"""Sum 31 slot 3 ILLUS3 — entry program (copy-only, stdlib only).
+"""Copy-only entry untuk Sum 31 slot 3.
 
-Copies the committed entry.png (the rendered Friday 4 December 2026
-front page, ILLUSTRATION version 3: 12 drawn flat illustrations,
-hero photo 124px, tag black pill, badge circle, masthead band
-68px with clear gaps (kicker->date 7px, edition->count 8px)) into the output
-directory. No rendering, no network, no clock, no randomness: the
-bytes out are exactly the bytes committed, so two runs produce
-identical output.
+Program ini hanya menyalin file entry.png yang berada di direktori yang
+sama dengan main.py ke direktori output. Entry tersebut berisi 32 cerita
+Jumat 4 Desember 2026 dengan ilustrasi 2D flat.
 
-Section 13: never removes the output directory itself — it clears
-only the directory's CONTENTS, so it is safe under a bind-mounted
-output dir (the grader's setup).
+Tidak ada network, tidak ada jam/waktu, tidak ada randomness. Output
+byte-identik dengan entry.png yang disalin.
 """
+
 import os
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "entry.png")
-
 
 def main():
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", os.path.join(HERE, "output"))
-    os.makedirs(out, exist_ok=True)
-    # Clear contents only — never the directory itself (bind-mount safe).
-    for name in os.listdir(out):
-        path = os.path.join(out, name)
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
+
+    if not os.path.isfile(src):
+        print("error: entry.png tidak ditemukan di " + here, file=sys.stderr)
+        return 1
+
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "./output"
+    os.makedirs(out_dir, exist_ok=True)
+
+    # Bersihkan ISI direktori output saja. Direktori output itu sendiri
+    # tidak pernah dihapus, agar aman di bawah bind-mount (aturan S13).
+    for name in os.listdir(out_dir):
+        path = os.path.join(out_dir, name)
         if os.path.isdir(path) and not os.path.islink(path):
             shutil.rmtree(path)
         else:
             os.remove(path)
-    if not os.path.isfile(SRC):
-        sys.stderr.write("missing entry.png next to main.py\n")
-        return 1
-    shutil.copyfile(SRC, os.path.join(out, "entry.png"))
+
+    shutil.copyfile(src, os.path.join(out_dir, "entry.png"))
     return 0
 
 
